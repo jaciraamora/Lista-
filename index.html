@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎨 Lista de Cores</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(to bottom right, #fff8f8, #e0f7fa);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #333;
+      font-size: 26px;
+      margin-bottom: 20px;
+    }
+
+    .lista {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      max-width: 700px;
+    }
+
+    .cor {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+      width: 150px;
+      padding: 15px;
+      text-align: center;
+      transition: 0.3s;
+    }
+
+    .cor:hover {
+      transform: scale(1.05);
+    }
+
+    .cor button {
+      background-color: #008CBA;
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .cor button.reservado {
+      background-color: #aaa;
+      cursor: not-allowed;
+    }
+
+    .reservado-por {
+      font-size: 13px;
+      color: #555;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎨 Lista de Cores da Charme</h1>
+  <div class="lista" id="listaCores"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+    import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCWJzfI7ZyC56IWSN0CGf8N9etxVb0HPq0",
+      authDomain: "lista-de-presentes-da.firebaseapp.com",
+      databaseURL: "https://lista-de-presentes-da-default-rtdb.firebaseio.com",
+      projectId: "lista-de-presentes-da",
+      storageBucket: "lista-de-presentes-da.firebasestorage.app",
+      messagingSenderId: "884088309111",
+      appId: "1:884088309111:web:14004f508ccccb563f8d72"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const listaDiv = document.getElementById("listaCores");
+    const coresRef = ref(db, "cores");
+
+    // Mostrar lista em tempo real
+    onValue(coresRef, (snapshot) => {
+      listaDiv.innerHTML = "";
+      const cores = snapshot.val();
+
+      for (const id in cores) {
+        const item = cores[id];
+        const div = document.createElement("div");
+        div.classList.add("cor");
+
+        div.innerHTML = `
+          <strong>${item.nome}</strong>
+          <div class="reservado-por">
+            ${item.reservadoPor ? "Reservado por: " + item.reservadoPor : "Disponível"}
+          </div>
+          <button ${item.reservadoPor ? "disabled class='reservado'" : ""}>${item.reservadoPor ? "Reservado" : "Reservar"}</button>
+        `;
+
+        const btn = div.querySelector("button");
+        btn.addEventListener("click", () => {
+          if (!item.reservadoPor) {
+            const nome = prompt("Digite o seu nome para reservar a cor:");
+            if (nome && nome.trim() !== "") {
+              update(ref(db, "cores/" + id), { reservadoPor: nome });
+            }
+          }
+        });
+
+        listaDiv.appendChild(div);
+      }
+    });
+  </script>
+</body>
+</html>
